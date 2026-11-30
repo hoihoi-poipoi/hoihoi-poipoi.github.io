@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高校情報Ⅰ｜基数変換マスター（2進数・10進数・16進数・8進数）</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans JP & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans JP"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* カスタムスタイルとアニメーション */
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .bit-card {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .bit-card:active {
+            transform: scale(0.95);
+        }
+        .sudare-line {
+            border-left: 2px solid #475569;
+            border-bottom: 2px solid #475569;
+            border-bottom-left-radius: 6px;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.25s ease-out forwards;
+        }
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans">
+
+    <!-- ヘッダーナビゲーション -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- ロゴ・タイトル -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-mono font-bold text-lg shadow-sm">
+                    01
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">高校 情報Ⅰ</span>
+                        <h1 class="font-bold text-base sm:text-lg text-slate-800 tracking-tight">基数変換マスター</h1>
+                    </div>
+                    <p class="text-[11px] text-slate-500 hidden sm:block">2進数・10進数・16進数・8進数 インタラクティブ学習教材</p>
+                </div>
+            </div>
+
+            <!-- ステータス＆早見表ボタン -->
+            <div class="flex items-center gap-2 sm:gap-4">
+                <!-- 学習ステータスバッジ -->
+                <div class="hidden md:flex items-center gap-3 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 text-xs">
+                    <div class="flex items-center gap-1">
+                        <span class="text-slate-500">正解数:</span>
+                        <span id="stat-total-correct" class="font-mono font-bold text-blue-600 text-sm">0</span>
+                    </div>
+                    <div class="w-px h-3.5 bg-slate-300"></div>
+                    <div class="flex items-center gap-1">
+                        <span class="text-slate-500">連続正解:</span>
+                        <span id="stat-streak" class="font-mono font-bold text-amber-600 text-sm">0</span>
+                        <span>🔥</span>
+                    </div>
+                </div>
+
+                <!-- 早見表モーダル起動ボタン -->
+                <button onclick="toggleCheatSheet(true)" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs sm:text-sm border border-indigo-200 transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    <span>16進数対応表</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- モード切り替えタブ -->
+        <div class="bg-slate-50 border-t border-slate-200">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 flex gap-1 sm:gap-2 overflow-x-auto">
+                <button id="tab-learn" onclick="switchMode('learn')" class="mode-tab flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-3 text-sm font-bold border-b-2 border-blue-600 text-blue-600 transition whitespace-nowrap cursor-pointer">
+                    <span>💡 ① ビジュアル解説（学ぶ）</span>
+                </button>
+                <button id="tab-drill" onclick="switchMode('drill')" class="mode-tab flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-3 text-sm font-bold border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition whitespace-nowrap cursor-pointer">
+                    <span>✏️ ② ドリル演習（解く）</span>
+                </button>
+                <button id="tab-test" onclick="switchMode('test')" class="mode-tab flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-3 text-sm font-bold border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition whitespace-nowrap cursor-pointer">
+                    <span>⏱️ ③ タイムアタック（腕試し）</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ領域 -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- =========================================================
+             ① ビジュアル解説・シミュレーター（学ぶ）
+        ========================================================= -->
+        <section id="view-learn" class="space-y-6 animate-pop">
+            <!-- イントロバナー -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <span class="w-2 h-6 bg-blue-600 rounded-full inline-block"></span>
+                            8ビット・インタラクティブ重みシミュレーター
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                            下のビットカード（<span class="font-mono font-bold text-blue-600">0</span> / <span class="font-mono font-bold text-blue-600">1</span>）をクリックして、重みと各進数の変化を体感しよう！
+                        </p>
+                    </div>
+                    <!-- クイック操作ボタン -->
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="setSimValue(0)" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">すべて 0 (リセット)</button>
+                        <button onclick="setSimValue(255)" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">すべて 1 (255)</button>
+                        <button onclick="setSimValue(Math.floor(Math.random()*256))" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition cursor-pointer">🎲 ランダム値</button>
+                    </div>
+                </div>
+
+                <!-- 4ビット区切りガイド（上位4ビット / 下位4ビット） -->
+                <div class="grid grid-cols-2 gap-3 mb-2 text-center">
+                    <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl py-1.5 px-2">
+                        <span class="text-[11px] sm:text-xs font-bold text-indigo-700">上位4ビット → 16進数の「16の位」</span>
+                    </div>
+                    <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl py-1.5 px-2">
+                        <span class="text-[11px] sm:text-xs font-bold text-emerald-700">下位4ビット → 16進数の「1の位」</span>
+                    </div>
+                </div>
+
+                <!-- 8ビットスイッチパネル -->
+                <div id="bit-grid" class="grid grid-cols-4 sm:grid-cols-8 gap-2 sm:gap-3 mb-6">
+                    <!-- JSで8ビットカードを動的生成 -->
+                </div>
+
+                <!-- 10進数計算式ビジュアル -->
+                <div class="bg-slate-900 text-slate-100 rounded-xl p-4 sm:p-5 mb-6 overflow-x-auto">
+                    <div class="text-xs text-slate-400 font-bold mb-2 flex items-center justify-between">
+                        <span>📐 2進数 → 10進数 の計算式（各位の数字 × 重み の合計）</span>
+                        <span class="text-[11px] text-blue-400">ON(1)の重みだけを足す！</span>
+                    </div>
+                    <div id="sim-formula" class="font-mono text-sm sm:text-base whitespace-nowrap text-slate-200">
+                        <!-- JSで計算式を更新 -->
+                    </div>
+                </div>
+
+                <!-- 4進数リアルタイム変換結果カード -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <!-- 2進数 -->
+                    <div class="bg-blue-50 border-2 border-blue-200 rounded-2xl p-4">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold text-blue-700">2進数 (Binary)</span>
+                            <span class="text-[11px] font-mono bg-blue-200/70 text-blue-800 px-1.5 py-0.5 rounded">基数: 2</span>
+                        </div>
+                        <div class="font-mono text-xl sm:text-2xl font-extrabold text-blue-950 tracking-wider mt-1">
+                            <span id="sim-bin">0000 0000</span><sub class="text-xs font-bold text-blue-600 ml-0.5">(2)</sub>
+                        </div>
+                        <p class="text-[11px] text-blue-700/80 mt-2">0と1だけで表現。4桁ずつ区切ると16進数に直しやすい。</p>
+                    </div>
+
+                    <!-- 10進数 -->
+                    <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold text-amber-800">10進数 (Decimal)</span>
+                            <span class="text-[11px] font-mono bg-amber-200/70 text-amber-900 px-1.5 py-0.5 rounded">基数: 10</span>
+                        </div>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <input id="sim-dec-input" type="number" min="0" max="255" value="0" onchange="onSimDecInput(this.value)" oninput="onSimDecInput(this.value)" class="font-mono text-xl sm:text-2xl font-extrabold text-amber-950 bg-white border border-amber-300 rounded-lg px-2 py-0.5 w-24 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <sub class="text-xs font-bold text-amber-700">(10)</sub>
+                        </div>
+                        <p class="text-[11px] text-amber-800/80 mt-2">数値を直接入力(0〜255)してもビットが連動します。</p>
+                    </div>
+
+                    <!-- 16進数 -->
+                    <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold text-indigo-700">16進数 (Hexadecimal)</span>
+                            <span class="text-[11px] font-mono bg-indigo-200/70 text-indigo-800 px-1.5 py-0.5 rounded">基数: 16</span>
+                        </div>
+                        <div class="font-mono text-xl sm:text-2xl font-extrabold text-indigo-950 tracking-wider mt-1">
+                            <span id="sim-hex">00</span><sub class="text-xs font-bold text-indigo-600 ml-0.5">(16)</sub>
+                        </div>
+                        <div id="sim-hex-breakdown" class="text-[11px] text-indigo-700 font-mono mt-2">
+                            上位: 0000→0 / 下位: 0000→0
+                        </div>
+                    </div>
+
+                    <!-- 8進数 -->
+                    <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold text-emerald-700">8進数 (Octal)</span>
+                            <span class="text-[11px] font-mono bg-emerald-200/70 text-emerald-800 px-1.5 py-0.5 rounded">基数: 8</span>
+                        </div>
+                        <div class="font-mono text-xl sm:text-2xl font-extrabold text-emerald-950 tracking-wider mt-1">
+                            <span id="sim-oct">000</span><sub class="text-xs font-bold text-emerald-600 ml-0.5">(8)</sub>
+                        </div>
+                        <div id="sim-oct-breakdown" class="text-[11px] text-emerald-700 font-mono mt-2">
+                            3桁区切り: 00-000-000
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 変換アルゴリズム図解カード（すだれ算＆4ビット変換） -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- 10進数 → 2進数（すだれ算）リアルタイム図解 -->
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+                    <h3 class="font-bold text-base sm:text-lg text-slate-800 mb-1 flex items-center gap-2">
+                        <span class="px-2 py-0.5 text-xs rounded bg-amber-100 text-amber-800">10進 → 2進</span>
+                        すだれ算（連除法）ステップ図解
+                    </h3>
+                    <p class="text-xs text-slate-500 mb-4">現在の10進数（<span id="sudare-target-dec" class="font-mono font-bold text-slate-800">0</span>）を2で割り続け、余りを下から読む手順です。</p>
+                    <div id="sim-sudare-box" class="bg-slate-50 rounded-xl p-4 border border-slate-200 min-h-[180px] flex items-center justify-center">
+                        <!-- JSですだれ算を描画 -->
+                    </div>
+                </div>
+
+                <!-- 重要ポイントまとめ -->
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-base sm:text-lg text-slate-800 mb-3 flex items-center gap-2">
+                            <span class="px-2 py-0.5 text-xs rounded bg-indigo-100 text-indigo-800">試験頻出</span>
+                            基数変換の3大テクニック
+                        </h3>
+                        <ul class="space-y-3 text-xs sm:text-sm text-slate-700">
+                            <li class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="font-bold text-blue-700 mb-1">① 2進数 ↔ 10進数 は「重み（1, 2, 4, 8, 16, 32, 64, 128）」</div>
+                                <p class="text-slate-600 text-xs leading-relaxed">右端から <span class="font-mono">2⁰=1, 2¹=2, 2²=4, 2³=8...</span> と2倍ずつ増える重みを覚えれば、10進数からの変換も「大きい重みから引き算」で素早く解けます。</p>
+                            </li>
+                            <li class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="font-bold text-indigo-700 mb-1">② 2進数 ↔ 16進数 は「4桁ペア（8-4-2-1）」</div>
+                                <p class="text-slate-600 text-xs leading-relaxed">2⁴ = 16 なので、<span class="font-bold">2進数4桁がちょうど16進数1桁</span>に対応します。右端から4桁ずつ区切り、それぞれ「8・4・2・1」の重みで変換します（10〜15は A〜F）。</p>
+                            </li>
+                            <li class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="font-bold text-emerald-700 mb-1">③ 16進数 ↔ 10進数 は「2進数経由」がミスなし！</div>
+                                <p class="text-slate-600 text-xs leading-relaxed">直接16倍・16で割る計算もできますが、一度4桁ずつの2進数に直してから重みを足す方法なら計算ミスを大幅に減らせます。</p>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex justify-end">
+                        <button onclick="switchMode('drill')" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm transition shadow-sm cursor-pointer">
+                            理解できたら「ドリル演習」へ進む →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- =========================================================
+             ② ドリル演習モード（解く）
+        ========================================================= -->
+        <section id="view-drill" class="hidden space-y-6 animate-pop">
+            <!-- 出題設定バー -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                    <!-- 出題パターン -->
+                    <div class="md:col-span-6">
+                        <label for="drill-pattern" class="block text-xs font-bold text-slate-600 mb-1.5">出題パターンを選択</label>
+                        <select id="drill-pattern" onchange="generateDrillQuestion()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="bin2dec">2進数 → 10進数</option>
+                            <option value="dec2bin">10進数 → 2進数</option>
+                            <option value="bin_hex">2進数 ↔ 16進数（双方向）</option>
+                            <option value="hex_dec">16進数 ↔ 10進数（双方向）</option>
+                            <option value="oct_mix">8進数を含む変換（8進 ↔ 2進・10進）</option>
+                            <option value="mix" selected>総合ミックス（全パターンからランダム）</option>
+                        </select>
+                    </div>
+
+                    <!-- 難易度 -->
+                    <div class="md:col-span-4">
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">難易度（ビット数・範囲）</label>
+                        <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                            <button id="diff-basic" onclick="setDifficulty('basic')" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition cursor-pointer">
+                                基礎 (0〜255)
+                            </button>
+                            <button id="diff-standard" onclick="setDifficulty('standard')" class="py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                                標準 (0〜4095)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- スキップ・新問題ボタン -->
+                    <div class="md:col-span-2">
+                        <button onclick="generateDrillQuestion()" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm border border-slate-300 transition cursor-pointer">
+                            🔄 別の問題
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 問題＆解答エリア -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 左側：問題カード＆入力インターフェース -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-7 border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <!-- 問題タイプバッジ -->
+                        <div class="flex items-center justify-between mb-4">
+                            <span id="drill-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">
+                                2進数 → 10進数
+                            </span>
+                            <span id="drill-hint-tag" class="text-xs text-slate-400 font-mono">
+                                #001
+                            </span>
+                        </div>
+
+                        <!-- 問題文 -->
+                        <p class="text-sm sm:text-base font-bold text-slate-600 mb-3">
+                            次の数値を指定された進数に変換しなさい。
+                        </p>
+
+                        <!-- 問題表示ボックス -->
+                        <div class="bg-slate-900 text-white rounded-2xl p-6 text-center mb-6 relative overflow-hidden">
+                            <div class="text-xs text-slate-400 mb-1" id="drill-from-label">2進数</div>
+                            <div class="font-mono text-3xl sm:text-4xl font-extrabold tracking-wider break-all">
+                                <span id="drill-question-val">10110101</span><sub id="drill-question-base" class="text-base sm:text-lg text-blue-400 ml-1">(2)</sub>
+                            </div>
+                            <div class="mt-3 flex items-center justify-center gap-2 text-slate-400 text-sm">
+                                <span>▼</span>
+                                <span id="drill-to-label" class="font-bold text-amber-300">10進数に変換</span>
+                            </div>
+                        </div>
+
+                        <!-- 解答入力フォーム -->
+                        <div class="mb-4">
+                            <label for="drill-answer-input" class="block text-xs font-bold text-slate-600 mb-1.5">
+                                あなたの解答（先頭の余分な 0 は省略しても正解になります）
+                            </label>
+                            <div class="flex items-center gap-2">
+                                <div class="relative flex-1">
+                                    <input id="drill-answer-input" type="text" autocomplete="off" placeholder="ここに入力..." onkeydown="if(event.key==='Enter') checkDrillAnswer()" class="w-full font-mono text-2xl sm:text-3xl font-bold uppercase tracking-wider bg-slate-50 border-2 border-slate-300 focus:border-blue-600 focus:bg-white rounded-xl px-4 py-3 pr-14 focus:outline-none transition">
+                                    <span id="drill-target-base" class="absolute right-4 bottom-3 font-mono font-bold text-slate-500 text-base">(10)</span>
+                                </div>
+                                <button id="drill-submit-btn" onclick="checkDrillAnswer()" class="px-6 py-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-base shadow-md transition whitespace-nowrap cursor-pointer">
+                                    判定する
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- オンスクリーン・テンキー＆16進キー（タブレット・スマホ・マウス操作用） -->
+                        <div class="bg-slate-100 p-3 rounded-xl border border-slate-200">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold text-slate-500">タッチ入力キーパッド</span>
+                                <button onclick="clearDrillInput()" class="text-[11px] font-bold text-rose-600 hover:underline cursor-pointer">クリア</button>
+                            </div>
+                            <div class="grid grid-cols-6 gap-1.5 font-mono font-bold text-sm sm:text-base">
+                                <button onclick="appendDrillKey('0')" class="py-2.5 bg-white hover:bg-blue-50 active:bg-blue-100 rounded-lg border border-slate-300 shadow-xs cursor-pointer">0</button>
+                                <button onclick="appendDrillKey('1')" class="py-2.5 bg-white hover:bg-blue-50 active:bg-blue-100 rounded-lg border border-slate-300 shadow-xs cursor-pointer">1</button>
+                                <button onclick="appendDrillKey('2')" class="py-2.5 bg-white hover:bg-blue-50 active:bg-blue-100 rounded-lg border border-slate-300 shadow-xs cursor-pointer">2</button>
+                                <button onclick="appendDrillKey('3')" class="py-2.5 bg-white hover:bg-blue-50 active:bg-blue-100 rounded-lg border border-slate-300 shadow-xs cursor-pointer">3</button>
+                                <button onclick="appendDrillKey('4')" class="py-2.5 bg-white hover:bg-blue-50 active:bg-blue-100 rounded-lg border border-slate-300 shadow-xs cursor-pointer">4</button>
+                                <button onclick="appendDrillKey('5')" class="py-2.5 bg-white hover:bg-blue-50 active:bg-blue-100 rounded-lg border border-slate-300 shadow-xs cursor-pointer">5</button>
+                                
+                                <button onclick="appendDrillKey('6')" class="py-2.5 bg-white hover:bg-blue-50 active:bg-blue-100 rounded-lg border border-slate-300 shadow-xs cursor-pointer">6</button>
+                                <button onclick="appendDrillKey('7')" class="py-2.5 bg-white hover:bg-blue-50 active:bg-blue-100 rounded-lg border border-slate-300 shadow-xs cursor-pointer">7</button>
+                                <button onclick="appendDrillKey('8')" class="py-2.5 bg-white hover:bg-blue-50 active:bg-blue-100 rounded-lg border border-slate-300 shadow-xs cursor-pointer">8</button>
+                                <button onclick="appendDrillKey('9')" class="py-2.5 bg-white hover:bg-blue-50 active:bg-blue-100 rounded-lg border border-slate-300 shadow-xs cursor-pointer">9</button>
+                                <button onclick="appendDrillKey('A')" class="py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 rounded-lg border border-indigo-200 shadow-xs cursor-pointer">A</button>
+                                <button onclick="appendDrillKey('B')" class="py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 rounded-lg border border-indigo-200 shadow-xs cursor-pointer">B</button>
+                                
+                                <button onclick="appendDrillKey('C')" class="py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 rounded-lg border border-indigo-200 shadow-xs cursor-pointer">C</button>
+                                <button onclick="appendDrillKey('D')" class="py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 rounded-lg border border-indigo-200 shadow-xs cursor-pointer">D</button>
+                                <button onclick="appendDrillKey('E')" class="py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 rounded-lg border border-indigo-200 shadow-xs cursor-pointer">E</button>
+                                <button onclick="appendDrillKey('F')" class="py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 rounded-lg border border-indigo-200 shadow-xs cursor-pointer">F</button>
+                                <button onclick="backspaceDrillInput()" class="col-span-2 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg border border-slate-300 shadow-xs cursor-pointer">⌫ 1文字消す</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側：正誤判定＆ステップ解説パネル -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col">
+                    <h3 class="font-bold text-base text-slate-800 pb-3 border-b border-slate-100 flex items-center justify-between">
+                        <span>📝 判定結果 ＆ ステップ解説</span>
+                        <span class="text-xs font-normal text-slate-400">解答後に自動表示</span>
+                    </h3>
+
+                    <!-- 解答前の待機プレースホルダー -->
+                    <div id="drill-explanation-placeholder" class="flex-1 flex flex-col items-center justify-center text-center py-12 px-4">
+                        <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mb-3">
+                            🤔
+                        </div>
+                        <p class="font-bold text-slate-600 text-sm">答えを入力して「判定する」を押そう</p>
+                        <p class="text-xs text-slate-400 mt-1">正解・不正解に関わらず、途中計算のステップ解説がここに表示されます。</p>
+                    </div>
+
+                    <!-- 解答後の解説コンテナ -->
+                    <div id="drill-explanation-content" class="hidden flex-1 flex flex-col justify-between pt-4 space-y-4 animate-pop">
+                        <div class="space-y-4">
+                            <!-- 正誤バナー -->
+                            <div id="drill-result-banner" class="p-4 rounded-xl border-2 flex items-center justify-between">
+                                <!-- JSで動的更新 -->
+                            </div>
+
+                            <!-- 動的生成ステップ解説 -->
+                            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
+                                <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">解き方のステップ</div>
+                                <div id="drill-step-body" class="text-xs sm:text-sm text-slate-800 space-y-3 overflow-x-auto">
+                                    <!-- JSで詳細な解説HTMLを挿入 -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 次の問題へボタン -->
+                        <button onclick="generateDrillQuestion()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                            <span>次の問題へ進む</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- =========================================================
+             ③ タイムアタック・テスト（腕試し）
+        ========================================================= -->
+        <section id="view-test" class="hidden space-y-6 animate-pop">
+            <!-- スタート画面 -->
+            <div id="test-intro" class="bg-white rounded-2xl p-6 sm:p-10 border border-slate-200 shadow-sm text-center max-w-2xl mx-auto">
+                <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl mx-auto mb-4">
+                    🏆
+                </div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 mb-2">基数変換タイムアタック・テスト</h2>
+                <p class="text-xs sm:text-sm text-slate-600 mb-6 leading-relaxed">
+                    定期考査や共通テスト「情報Ⅰ」のスピード対策に最適！<br>
+                    モードを選んで、ハイスコアと「Sランク」を目指そう。
+                </p>
+
+                <!-- ルール選択 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 text-left">
+                    <button onclick="selectTestType('60sec')" id="test-opt-60sec" class="p-4 rounded-xl border-2 border-blue-600 bg-blue-50/50 transition cursor-pointer">
+                        <div class="font-bold text-blue-900 text-sm sm:text-base">⏱️ 60秒 スピード勝負</div>
+                        <p class="text-xs text-slate-600 mt-1">制限時間60秒以内に何問正解できるか挑戦！連続正解コンボでボーナス点。</p>
+                    </button>
+                    <button onclick="selectTestType('10q')" id="test-opt-10q" class="p-4 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white transition cursor-pointer">
+                        <div class="font-bold text-slate-800 text-sm sm:text-base">🎯 10問 正確性テスト</div>
+                        <p class="text-xs text-slate-600 mt-1">全10問の出題をクリアするまでのタイムと正答率を計測します。</p>
+                    </button>
+                </div>
+
+                <button onclick="startTest()" class="w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-base sm:text-lg shadow-md transition cursor-pointer">
+                    テストを開始する 🚀
+                </button>
+            </div>
+
+            <!-- テストプレイ中画面 -->
+            <div id="test-playing" class="hidden max-w-2xl mx-auto space-y-4">
+                <!-- ステータスバー -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div>
+                            <div class="text-[11px] font-bold text-slate-400" id="test-timer-label">残り時間</div>
+                            <div class="font-mono text-2xl font-extrabold text-rose-600" id="test-timer-val">60.0s</div>
+                        </div>
+                        <div class="w-px h-8 bg-slate-200"></div>
+                        <div>
+                            <div class="text-[11px] font-bold text-slate-400">スコア</div>
+                            <div class="font-mono text-2xl font-extrabold text-blue-600" id="test-score-val">0</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div id="test-combo-badge" class="hidden px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-mono font-bold text-xs">
+                            2 COMBO! 🔥
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[11px] font-bold text-slate-400">進捗</div>
+                            <div class="font-mono text-sm font-bold text-slate-700" id="test-progress-val">1問目</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 問題カード -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <span id="test-q-type" class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-bold">2進数 → 10進数</span>
+                        <span id="test-feedback-flash" class="text-sm font-extrabold"></span>
+                    </div>
+
+                    <div class="bg-slate-900 text-white rounded-2xl p-6 text-center mb-5">
+                        <div class="font-mono text-3xl sm:text-4xl font-extrabold tracking-wider">
+                            <span id="test-q-val">1010</span><sub id="test-q-base" class="text-base text-blue-400 ml-1">(2)</sub>
+                        </div>
+                        <div class="mt-2 text-xs sm:text-sm font-bold text-amber-300" id="test-q-target-desc">
+                            ▼ 10進数に変換
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2 mb-4">
+                        <div class="relative flex-1">
+                            <input id="test-input" type="text" autocomplete="off" placeholder="解答を入力..." onkeydown="if(event.key==='Enter') submitTestAnswer()" class="w-full font-mono text-2xl font-bold uppercase bg-slate-50 border-2 border-slate-300 focus:border-blue-600 focus:bg-white rounded-xl px-4 py-3 pr-14 focus:outline-none">
+                            <span id="test-target-base" class="absolute right-4 bottom-3 font-mono font-bold text-slate-400">(10)</span>
+                        </div>
+                        <button onclick="submitTestAnswer()" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base transition cursor-pointer">
+                            回答
+                        </button>
+                    </div>
+
+                    <!-- テスト用コンパクトキーパッド -->
+                    <div class="grid grid-cols-6 gap-1.5 font-mono font-bold text-sm">
+                        <button onclick="appendTestKey('0')" class="py-2 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">0</button>
+                        <button onclick="appendTestKey('1')" class="py-2 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">1</button>
+                        <button onclick="appendTestKey('2')" class="py-2 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">2</button>
+                        <button onclick="appendTestKey('3')" class="py-2 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">3</button>
+                        <button onclick="appendTestKey('4')" class="py-2 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">4</button>
+                        <button onclick="appendTestKey('5')" class="py-2 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">5</button>
+                        <button onclick="appendTestKey('6')" class="py-2 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">6</button>
+                        <button onclick="appendTestKey('7')" class="py-2 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">7</button>
+                        <button onclick="appendTestKey('8')" class="py-2 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">8</button>
+                        <button onclick="appendTestKey('9')" class="py-2 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">9</button>
+                        <button onclick="appendTestKey('A')" class="py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 rounded-lg cursor-pointer">A</button>
+                        <button onclick="appendTestKey('B')" class="py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 rounded-lg cursor-pointer">B</button>
+                        <button onclick="appendTestKey('C')" class="py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 rounded-lg cursor-pointer">C</button>
+                        <button onclick="appendTestKey('D')" class="py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 rounded-lg cursor-pointer">D</button>
+                        <button onclick="appendTestKey('E')" class="py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 rounded-lg cursor-pointer">E</button>
+                        <button onclick="appendTestKey('F')" class="py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 rounded-lg cursor-pointer">F</button>
+                        <button onclick="backspaceTestInput()" class="col-span-2 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg cursor-pointer">⌫ 消す</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- テスト結果画面 -->
+            <div id="test-result" class="hidden max-w-3xl mx-auto space-y-6 animate-pop">
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm text-center">
+                    <div class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">TEST RESULT</div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 mb-6">タイムアタック結果発表</h2>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-6 mb-6">
+                        <!-- ランク表示 -->
+                        <div class="w-28 h-28 rounded-3xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex flex-col items-center justify-center shadow-lg">
+                            <span class="text-[11px] font-bold opacity-90">RANK</span>
+                            <span id="res-rank" class="font-mono text-5xl font-black">S</span>
+                        </div>
+
+                        <!-- 詳細スタッツ -->
+                        <div class="grid grid-cols-3 gap-3 sm:gap-4 text-center">
+                            <div class="bg-slate-50 p-3 sm:p-4 rounded-2xl border border-slate-200">
+                                <div class="text-[11px] font-bold text-slate-500">スコア</div>
+                                <div id="res-score" class="font-mono text-xl sm:text-2xl font-extrabold text-blue-600 mt-1">0</div>
+                            </div>
+                            <div class="bg-slate-50 p-3 sm:p-4 rounded-2xl border border-slate-200">
+                                <div class="text-[11px] font-bold text-slate-500">正答数 / 出題</div>
+                                <div id="res-accuracy" class="font-mono text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1">0/0</div>
+                            </div>
+                            <div class="bg-slate-50 p-3 sm:p-4 rounded-2xl border border-slate-200">
+                                <div class="text-[11px] font-bold text-slate-500">最大コンボ</div>
+                                <div id="res-max-combo" class="font-mono text-xl sm:text-2xl font-extrabold text-amber-600 mt-1">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button onclick="resetTestToIntro()" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+                            もう一度挑戦する 🔄
+                        </button>
+                        <button onclick="switchMode('drill')" class="px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition cursor-pointer">
+                            ドリル演習で復習する
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 解答履歴・復習リスト -->
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+                    <h3 class="font-bold text-base text-slate-800 mb-3">📋 今回の出題ふりかえりリスト</h3>
+                    <div id="res-history-list" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+                        <!-- JSで履歴リストを生成 -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- フッター -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <div>高校「情報Ⅰ」学習支援教材｜情報のデジタル化（基数変換）</div>
+            <div>PC・タブレット・スマートフォン対応</div>
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         クイック参照モーダル：16進数・2進数・10進数 対応表
+    ========================================================= -->
+    <div id="cheatsheet-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) toggleCheatSheet(false)">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 animate-pop">
+            <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-base sm:text-lg text-slate-800">📊 10進数・16進数・2進数（4ビット）対応表</h3>
+                    <p class="text-xs text-slate-500">演習中いつでも開いて確認できる早見表です。</p>
+                </div>
+                <button onclick="toggleCheatSheet(false)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold cursor-pointer">
+                    ✕
+                </button>
+            </div>
+            <div class="p-4 sm:p-5 overflow-y-auto">
+                <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                    <!-- 0〜7 -->
+                    <table class="w-full text-center border-collapse text-xs sm:text-sm font-mono">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700">
+                                <th class="border border-slate-200 py-2">10進</th>
+                                <th class="border border-slate-200 py-2 text-indigo-700">16進</th>
+                                <th class="border border-slate-200 py-2 text-blue-700">2進(4桁)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cheat-table-left"></tbody>
+                    </table>
+                    <!-- 8〜15 -->
+                    <table class="w-full text-center border-collapse text-xs sm:text-sm font-mono">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700">
+                                <th class="border border-slate-200 py-2">10進</th>
+                                <th class="border border-slate-200 py-2 text-indigo-700">16進</th>
+                                <th class="border border-slate-200 py-2 text-blue-700">2進(4桁)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cheat-table-right"></tbody>
+                    </table>
+                </div>
+                <div class="mt-4 p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-900">
+                    <strong>💡 覚え方のコツ：</strong> 16進数の <span class="font-mono font-bold">A</span> は10、<span class="font-mono font-bold">C</span> は12（Clockの12時）、<span class="font-mono font-bold">F</span> は15（Fullの15＝2進数で1111）と覚えると素早く変換できます！
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript ロジック -->
+    <script>
+        /* =========================================================
+           1. グローバル状態管理
+        ========================================================= */
+        const state = {
+            currentMode: 'learn',
+            simBits: [1, 0, 0, 0, 1, 0, 1, 0], // 初期値 138 (10001010)
+            totalCorrect: 0,
+            streak: 0,
+            difficulty: 'basic', // 'basic' (0-255) | 'standard' (0-4095)
+            drillCount: 0,
+            currentDrill: null,
+            drillAnswered: false,
+            // テストモード用状態
+            testType: '60sec', // '60sec' | '10q'
+            testTimerId: null,
+            testTimeLeft: 60,
+            testElapsed: 0,
+            testScore: 0,
+            testCombo: 0,
+            testMaxCombo: 0,
+            testQIndex: 0,
+            testCurrentQ: null,
+            testHistory: []
+        };
+
+        const WEIGHTS_8 = [128, 64, 32, 16, 8, 4, 2, 1];
+
+        /* =========================================================
+           2. 初期化処理
+        ========================================================= */
+        window.addEventListener('DOMContentLoaded', () => {
+            buildCheatSheet();
+            renderBitGrid();
+            updateSimulator();
+            generateDrillQuestion();
+        });
+
+        // 早見表テーブル生成
+        function buildCheatSheet() {
+            const leftBody = document.getElementById('cheat-table-left');
+            const rightBody = document.getElementById('cheat-table-right');
+            for (let i = 0; i < 16; i++) {
+                const hex = i.toString(16).toUpperCase();
+                const bin = i.toString(2).padStart(4, '0');
+                const highlight = i >= 10 ? 'bg-indigo-50/60 font-bold' : '';
+                const row = `
+                    <tr class="${highlight}">
+                        <td class="border border-slate-200 py-1.5">${i}</td>
+                        <td class="border border-slate-200 py-1.5 text-indigo-700 font-bold">${hex}</td>
+                        <td class="border border-slate-200 py-1.5 text-blue-700">${bin}</td>
+                    </tr>
+                `;
+                if (i < 8) leftBody.innerHTML += row;
+                else rightBody.innerHTML += row;
+            }
+        }
+
+        function toggleCheatSheet(show) {
+            const modal = document.getElementById('cheatsheet-modal');
+            if (show) modal.classList.remove('hidden');
+            else modal.classList.add('hidden');
+        }
+
+        // モード切り替え
+        function switchMode(mode) {
+            state.currentMode = mode;
+            ['learn', 'drill', 'test'].forEach(m => {
+                const view = document.getElementById(`view-${m}`);
+                const tab = document.getElementById(`tab-${m}`);
+                if (m === mode) {
+                    view.classList.remove('hidden');
+                    tab.classList.add('border-blue-600', 'text-blue-600');
+                    tab.classList.remove('border-transparent', 'text-slate-600');
+                } else {
+                    view.classList.add('hidden');
+                    tab.classList.remove('border-blue-600', 'text-blue-600');
+                    tab.classList.add('border-transparent', 'text-slate-600');
+                }
+            });
+
+            // テスト途中で離脱したらタイマー停止
+            if (mode !== 'test' && state.testTimerId) {
+                clearInterval(state.testTimerId);
+                state.testTimerId = null;
+                resetTestToIntro();
+            }
+        }
+
+        function updateGlobalStats(isCorrect) {
+            if (isCorrect) {
+                state.totalCorrect++;
+                state.streak++;
+            } else {
+                state.streak = 0;
+            }
+            document.getElementById('stat-total-correct').textContent = state.totalCorrect;
+            document.getElementById('stat-streak').textContent = state.streak;
+        }
+
+        /* =========================================================
+           3. ① ビジュアル解説・シミュレーター機能
+        ========================================================= */
+        function renderBitGrid() {
+            const grid = document.getElementById('bit-grid');
+            grid.innerHTML = '';
+            WEIGHTS_8.forEach((weight, idx) => {
+                const bit = state.simBits[idx];
+                const isUpper = idx < 4;
+                const activeStyle = bit === 1
+                    ? (isUpper ? 'bg-indigo-600 text-white border-indigo-700 shadow-md' : 'bg-blue-600 text-white border-blue-700 shadow-md')
+                    : 'bg-slate-50 text-slate-400 border-slate-200 hover:bg-slate-100';
+                const weightBadgeStyle = bit === 1
+                    ? 'bg-white/20 text-white'
+                    : 'bg-slate-200/70 text-slate-600';
+
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.onclick = () => toggleSimBit(idx);
+                card.className = `bit-card rounded-2xl border-2 p-2.5 sm:p-3 flex flex-col items-center justify-between cursor-pointer select-none ${activeStyle}`;
+                card.innerHTML = `
+                    <span class="text-[10px] font-mono opacity-80">2<sup>${7 - idx}</sup></span>
+                    <span class="font-mono text-2xl sm:text-3xl font-black my-1">${bit}</span>
+                    <span class="font-mono text-xs sm:text-sm font-bold px-2 py-0.5 rounded-md ${weightBadgeStyle}">${weight}</span>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function toggleSimBit(index) {
+            state.simBits[index] = state.simBits[index] === 1 ? 0 : 1;
+            renderBitGrid();
+            updateSimulator();
+        }
+
+        function setSimValue(val) {
+            const clamped = Math.max(0, Math.min(255, parseInt(val, 10) || 0));
+            const binStr = clamped.toString(2).padStart(8, '0');
+            state.simBits = binStr.split('').map(Number);
+            renderBitGrid();
+            updateSimulator();
+        }
+
+        function onSimDecInput(val) {
+            if (val === '') return;
+            let num = parseInt(val, 10);
+            if (isNaN(num)) num = 0;
+            if (num > 255) num = 255;
+            if (num < 0) num = 0;
+            const binStr = num.toString(2).padStart(8, '0');
+            state.simBits = binStr.split('').map(Number);
+            renderBitGrid();
+            updateSimulator(true);
+        }
+
+        function updateSimulator(skipInputUpdate = false) {
+            const binRaw = state.simBits.join('');
+            const decVal = parseInt(binRaw, 2);
+            const hexVal = decVal.toString(16).toUpperCase().padStart(2, '0');
+            const octVal = decVal.toString(8).padStart(3, '0');
+
+            // 4桁区切り2進数
+            const upperBin = binRaw.slice(0, 4);
+            const lowerBin = binRaw.slice(4, 8);
+            document.getElementById('sim-bin').textContent = `${upperBin} ${lowerBin}`;
+
+            if (!skipInputUpdate) {
+                document.getElementById('sim-dec-input').value = decVal;
+            }
+
+            document.getElementById('sim-hex').textContent = hexVal;
+            document.getElementById('sim-hex-breakdown').textContent =
+                `上位: ${upperBin}→${parseInt(upperBin, 2).toString(16).toUpperCase()} / 下位: ${lowerBin}→${parseInt(lowerBin, 2).toString(16).toUpperCase()}`;
+
+            document.getElementById('sim-oct').textContent = octVal;
+            const octParts = `${binRaw.slice(0, 2)}-${binRaw.slice(2, 5)}-${binRaw.slice(5, 8)}`;
+            document.getElementById('sim-oct-breakdown').textContent = `3桁区切り: ${octParts}`;
+
+            // 計算式表示
+            const terms = state.simBits.map((b, i) => {
+                const w = WEIGHTS_8[i];
+                return b === 1
+                    ? `<span class="text-amber-300 font-bold">1×${w}</span>`
+                    : `<span class="text-slate-500">0×${w}</span>`;
+            });
+            const activeWeights = state.simBits
+                .map((b, i) => (b === 1 ? WEIGHTS_8[i] : null))
+                .filter(v => v !== null);
+            const sumDetail = activeWeights.length > 0 ? activeWeights.join(' + ') : '0';
+
+            document.getElementById('sim-formula').innerHTML = `
+                <div>${terms.join(' + ')}</div>
+                <div class="mt-1 text-xs sm:text-sm text-emerald-300 font-bold">= ${sumDetail} = ${decVal}<sub class="text-xs">(10)</sub></div>
+            `;
+
+            // すだれ算の更新
+            document.getElementById('sudare-target-dec').textContent = decVal;
+            document.getElementById('sim-sudare-box').innerHTML = buildSudareHTML(decVal, 2);
+        }
+
+        // すだれ算（連除法）のHTML生成関数
+        function buildSudareHTML(decimalValue, base) {
+            if (decimalValue === 0) {
+                return `<div class="font-mono text-sm text-slate-600">0 はどの進数でも <span class="font-bold text-blue-600">0</span> です。</div>`;
+            }
+            const steps = [];
+            let current = decimalValue;
+            while (current > 0) {
+                const q = Math.floor(current / base);
+                const r = current % base;
+                steps.push({ dividend: current, quotient: q, remainder: r.toString(base).toUpperCase() });
+                current = q;
+            }
+
+            let html = `<div class="inline-flex flex-col font-mono text-xs sm:text-sm">`;
+            steps.forEach((step, idx) => {
+                html += `
+                    <div class="flex items-center">
+                        <div class="w-8 text-right pr-2 font-bold text-indigo-600">${base}</div>
+                        <div class="sudare-line px-3 py-1 min-w-[64px] text-right font-bold text-slate-800">${step.dividend}</div>
+                        <div class="pl-3 text-rose-600 font-bold flex items-center gap-1">
+                            <span class="text-slate-400">…</span>
+                            <span>余り ${step.remainder}</span>
+                            ${idx === steps.length - 1 ? '<span class="text-[10px] bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded ml-1">↑ 下から読む</span>' : ''}
+                        </div>
+                    </div>
+                `;
+            });
+            // 最後の商 0
+            html += `
+                <div class="flex items-center">
+                    <div class="w-8"></div>
+                    <div class="px-3 py-1 min-w-[64px] text-right font-bold text-slate-400">0</div>
+                    <div class="pl-3 text-[11px] font-bold text-blue-700">
+                        ⇒ 答え: ${steps.map(s => s.remainder).reverse().join('')}(${base})
+                    </div>
+                </div>
+            `;
+            html += `</div>`;
+            return html;
+        }
+
+        /* =========================================================
+           4. 問題生成エンジン（ドリル＆テスト共通）
+        ========================================================= */
+        function createQuestion(pattern, difficulty) {
+            const maxVal = difficulty === 'basic' ? 255 : 4095;
+            const minVal = difficulty === 'basic' ? 3 : 16;
+            const dec = Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal;
+
+            let chosenType = pattern;
+            if (pattern === 'mix') {
+                const pool = ['bin2dec', 'dec2bin', 'bin2hex', 'hex2bin', 'hex2dec', 'dec2hex', 'oct2bin', 'dec2oct'];
+                chosenType = pool[Math.floor(Math.random() * pool.length)];
+            } else if (pattern === 'bin_hex') {
+                chosenType = Math.random() < 0.5 ? 'bin2hex' : 'hex2bin';
+            } else if (pattern === 'hex_dec') {
+                chosenType = Math.random() < 0.5 ? 'hex2dec' : 'dec2hex';
+            } else if (pattern === 'oct_mix') {
+                const pool = ['oct2bin', 'bin2oct', 'dec2oct', 'oct2dec'];
+                chosenType = pool[Math.floor(Math.random() * pool.length)];
+            }
+
+            const padBits = difficulty === 'basic' ? 8 : 12;
+            const binStr = dec.toString(2).padStart(padBits, '0');
+            const binTrimmed = dec.toString(2);
+            const hexStr = dec.toString(16).toUpperCase();
+            const octStr = dec.toString(8);
+
+            switch (chosenType) {
+                case 'bin2dec':
+                    return {
+                        type: chosenType,
+                        badge: '2進数 → 10進数',
+                        fromLabel: '2進数',
+                        toLabel: '10進数に変換',
+                        qVal: binStr,
+                        qBase: 2,
+                        aVal: dec.toString(10),
+                        aBase: 10,
+                        decValue: dec
+                    };
+                case 'dec2bin':
+                    return {
+                        type: chosenType,
+                        badge: '10進数 → 2進数',
+                        fromLabel: '10進数',
+                        toLabel: '2進数に変換',
+                        qVal: dec.toString(10),
+                        qBase: 10,
+                        aVal: binTrimmed,
+                        aBase: 2,
+                        decValue: dec
+                    };
+                case 'bin2hex':
+                    return {
+                        type: chosenType,
+                        badge: '2進数 → 16進数',
+                        fromLabel: '2進数',
+                        toLabel: '16進数に変換',
+                        qVal: binStr,
+                        qBase: 2,
+                        aVal: hexStr,
+                        aBase: 16,
+                        decValue: dec
+                    };
+                case 'hex2bin':
+                    return {
+                        type: chosenType,
+                        badge: '16進数 → 2進数',
+                        fromLabel: '16進数',
+                        toLabel: '2進数に変換',
+                        qVal: hexStr,
+                        qBase: 16,
+                        aVal: binTrimmed,
+                        aBase: 2,
+                        decValue: dec
+                    };
+                case 'hex2dec':
+                    return {
+                        type: chosenType,
+                        badge: '16進数 → 10進数',
+                        fromLabel: '16進数',
+                        toLabel: '10進数に変換',
+                        qVal: hexStr,
+                        qBase: 16,
+                        aVal: dec.toString(10),
+                        aBase: 10,
+                        decValue: dec
+                    };
+                case 'dec2hex':
+                    return {
+                        type: chosenType,
+                        badge: '10進数 → 16進数',
+                        fromLabel: '10進数',
+                        toLabel: '16進数に変換',
+                        qVal: dec.toString(10),
+                        qBase: 10,
+                        aVal: hexStr,
+                        aBase: 16,
+                        decValue: dec
+                    };
+                case 'oct2bin':
+                    return {
+                        type: chosenType,
+                        badge: '8進数 → 2進数',
+                        fromLabel: '8進数',
+                        toLabel: '2進数に変換',
+                        qVal: octStr,
+                        qBase: 8,
+                        aVal: binTrimmed,
+                        aBase: 2,
+                        decValue: dec
+                    };
+                case 'bin2oct':
+                    return {
+                        type: chosenType,
+                        badge: '2進数 → 8進数',
+                        fromLabel: '2進数',
+                        toLabel: '8進数に変換',
+                        qVal: binStr,
+                        qBase: 2,
+                        aVal: octStr,
+                        aBase: 8,
+                        decValue: dec
+                    };
+                case 'dec2oct':
+                    return {
+                        type: chosenType,
+                        badge: '10進数 → 8進数',
+                        fromLabel: '10進数',
+                        toLabel: '8進数に変換',
+                        qVal: dec.toString(10),
+                        qBase: 10,
+                        aVal: octStr,
+                        aBase: 8,
+                        decValue: dec
+                    };
+                case 'oct2dec':
+                default:
+                    return {
+                        type: 'oct2dec',
+                        badge: '8進数 → 10進数',
+                        fromLabel: '8進数',
+                        toLabel: '10進数に変換',
+                        qVal: octStr,
+                        qBase: 8,
+                        aVal: dec.toString(10),
+                        aBase: 10,
+                        decValue: dec
+                    };
+            }
+        }
+
+        // 解答の正規化（空白除去・大文字化・先頭ゼロ除去）
+        function normalizeAnswer(str) {
+            const cleaned = str.trim().replace(/\s+/g, '').toUpperCase();
+            if (cleaned === '') return '';
+            return cleaned.replace(/^0+(?!$)/, '');
+        }
+
+        /* =========================================================
+           5. ② ドリル演習モード機能
+        ========================================================= */
+        function setDifficulty(diff) {
+            state.difficulty = diff;
+            const basicBtn = document.getElementById('diff-basic');
+            const stdBtn = document.getElementById('diff-standard');
+            if (diff === 'basic') {
+                basicBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition cursor-pointer';
+                stdBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+            } else {
+                stdBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition cursor-pointer';
+                basicBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+            }
+            generateDrillQuestion();
+        }
+
+        function generateDrillQuestion() {
+            const pattern = document.getElementById('drill-pattern').value;
+            state.drillCount++;
+            state.drillAnswered = false;
+            state.currentDrill = createQuestion(pattern, state.difficulty);
+
+            const q = state.currentDrill;
+            document.getElementById('drill-badge').textContent = q.badge;
+            document.getElementById('drill-hint-tag').textContent = `#${String(state.drillCount).padStart(3, '0')}`;
+            document.getElementById('drill-from-label').textContent = q.fromLabel;
+
+            // 2進数の場合は4桁ごとに半角スペースを入れて見やすく表示
+            const displayQ = q.qBase === 2 ? q.qVal.replace(/(.{4})/g, '$1 ').trim() : q.qVal;
+            document.getElementById('drill-question-val').textContent = displayQ;
+            document.getElementById('drill-question-base').textContent = `(${q.qBase})`;
+            document.getElementById('drill-to-label').textContent = q.toLabel;
+            document.getElementById('drill-target-base').textContent = `(${q.aBase})`;
+
+            const input = document.getElementById('drill-answer-input');
+            input.value = '';
+            input.disabled = false;
+            input.focus();
+
+            document.getElementById('drill-submit-btn').disabled = false;
+            document.getElementById('drill-submit-btn').classList.remove('opacity-50');
+
+            // 解説エリアをリセット
+            document.getElementById('drill-explanation-placeholder').classList.remove('hidden');
+            document.getElementById('drill-explanation-content').classList.add('hidden');
+        }
+
+        function appendDrillKey(ch) {
+            if (state.drillAnswered) return;
+            const input = document.getElementById('drill-answer-input');
+            input.value += ch;
+            input.focus();
+        }
+
+        function backspaceDrillInput() {
+            if (state.drillAnswered) return;
+            const input = document.getElementById('drill-answer-input');
+            input.value = input.value.slice(0, -1);
+            input.focus();
+        }
+
+        function clearDrillInput() {
+            if (state.drillAnswered) return;
+            const input = document.getElementById('drill-answer-input');
+            input.value = '';
+            input.focus();
+        }
+
+        function checkDrillAnswer() {
+            if (state.drillAnswered) {
+                generateDrillQuestion();
+                return;
+            }
+            const input = document.getElementById('drill-answer-input');
+            const userNorm = normalizeAnswer(input.value);
+            if (!userNorm) {
+                input.focus();
+                return;
+            }
+
+            const q = state.currentDrill;
+            const correctNorm = normalizeAnswer(q.aVal);
+            const isCorrect = userNorm === correctNorm;
+
+            state.drillAnswered = true;
+            input.disabled = true;
+            document.getElementById('drill-submit-btn').disabled = true;
+            document.getElementById('drill-submit-btn').classList.add('opacity-50');
+
+            updateGlobalStats(isCorrect);
+
+            // 判定バナー構築
+            const banner = document.getElementById('drill-result-banner');
+            if (isCorrect) {
+                banner.className = 'p-4 rounded-xl border-2 border-emerald-300 bg-emerald-50 flex items-center justify-between';
+                banner.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">🎉</span>
+                        <div>
+                            <div class="font-extrabold text-emerald-800 text-base">正解！すばらしい！</div>
+                            <div class="text-xs text-emerald-700 font-mono">正解: ${q.aVal}(${q.aBase})</div>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">+1pt</span>
+                `;
+            } else {
+                banner.className = 'p-4 rounded-xl border-2 border-rose-300 bg-rose-50 flex items-center justify-between';
+                banner.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">💡</span>
+                        <div>
+                            <div class="font-extrabold text-rose-800 text-base">おしい！不正解</div>
+                            <div class="text-xs text-rose-700 font-mono">あなたの解答: ${userNorm}(${q.aBase})</div>
+                        </div>
+                    </div>
+                    <div class="text-right font-mono">
+                        <div class="text-[10px] text-rose-600 font-bold">正しい答え</div>
+                        <div class="text-base font-extrabold text-rose-900">${q.aVal}(${q.aBase})</div>
+                    </div>
+                `;
+            }
+
+            // ステップ解説生成
+            document.getElementById('drill-step-body').innerHTML = generateStepExplanation(q);
+
+            document.getElementById('drill-explanation-placeholder').classList.add('hidden');
+            document.getElementById('drill-explanation-content').classList.remove('hidden');
+        }
+
+        // 動的ステップ解説ジェネレーター
+        function generateStepExplanation(q) {
+            const dec = q.decValue;
+            const bin = q.qBase === 2 ? q.qVal : dec.toString(2).padStart(dec > 255 ? 12 : 8, '0');
+            const hex = dec.toString(16).toUpperCase();
+            const oct = dec.toString(8);
+
+            if (q.type === 'bin2dec') {
+                const bits = q.qVal.split('');
+                const len = bits.length;
+                const activeTerms = [];
+                bits.forEach((b, idx) => {
+                    const weight = Math.pow(2, len - 1 - idx);
+                    if (b === '1') activeTerms.push(`${weight}`);
+                });
+                return `
+                    <p><strong>【Step 1】</strong> 右端から順に重み（1, 2, 4, 8, 16, 32, 64, 128…）を割り当てます。</p>
+                    <p><strong>【Step 2】</strong> ビットが <span class="font-mono font-bold text-blue-600">1</span> になっている場所の重みだけを合計します。</p>
+                    <div class="p-3 bg-white rounded-lg border border-slate-200 font-mono text-xs">
+                        ${activeTerms.join(' + ')} = <strong class="text-blue-700 text-sm">${dec}(10)</strong>
+                    </div>
+                `;
+            }
+
+            if (q.type === 'dec2bin') {
+                return `
+                    <p><strong>【Step 1】</strong> 10進数の <span class="font-mono font-bold">${dec}</span> を「2」で割り続け、余りを出します（すだれ算）。</p>
+                    <div class="p-3 bg-white rounded-lg border border-slate-200 overflow-x-auto">
+                        ${buildSudareHTML(dec, 2)}
+                    </div>
+                    <p><strong>【Step 2】</strong> 出た余りを<strong>下から上へ</strong>順に並べると <span class="font-mono font-bold text-blue-700">${q.aVal}(2)</span> になります。</p>
+                `;
+            }
+
+            if (q.type === 'bin2hex') {
+                const chunks = q.qVal.match(/.{1,4}/g) || [];
+                const mapLines = chunks.map(c => {
+                    const v = parseInt(c, 2);
+                    return `<span class="inline-block bg-white border border-slate-200 rounded px-2 py-1 mr-1 mb-1 font-mono">${c} → <strong>${v.toString(16).toUpperCase()}</strong> <span class="text-slate-400">(${v})</span></span>`;
+                }).join('');
+                return `
+                    <p><strong>【Step 1】</strong> 2進数を右端から<strong>4桁ずつ</strong>のグループに区切ります。</p>
+                    <p><strong>【Step 2】</strong> 各4桁を「8・4・2・1」の重みで10進数にし、10〜15は A〜F に置き換えます。</p>
+                    <div class="pt-1">${mapLines}</div>
+                    <p>つなげて読むと <span class="font-mono font-bold text-indigo-700">${hex}(16)</span> になります。</p>
+                `;
+            }
+
+            if (q.type === 'hex2bin') {
+                const chars = q.qVal.split('');
+                const mapLines = chars.map(ch => {
+                    const v = parseInt(ch, 16);
+                    return `<span class="inline-block bg-white border border-slate-200 rounded px-2 py-1 mr-1 mb-1 font-mono"><strong>${ch}</strong> <span class="text-slate-400">(${v})</span> → ${v.toString(2).padStart(4, '0')}</span>`;
+                }).join('');
+                return `
+                    <p><strong>【Step 1】</strong> 16進数の各桁を、それぞれ<strong>4桁の2進数</strong>に変換します。</p>
+                    <div class="pt-1">${mapLines}</div>
+                    <p><strong>【Step 2】</strong> すべてつなげると（先頭の0を省いて） <span class="font-mono font-bold text-blue-700">${q.aVal}(2)</span> になります。</p>
+                `;
+            }
+
+            if (q.type === 'hex2dec') {
+                const chars = q.qVal.split('');
+                const len = chars.length;
+                const expr = chars.map((ch, idx) => {
+                    const val = parseInt(ch, 16);
+                    const pow = len - 1 - idx;
+                    const weight = Math.pow(16, pow);
+                    return `${val}×16<sup>${pow}</sup>(${val * weight})`;
+                }).join(' + ');
+                return `
+                    <p><strong>【方法A：桁の重みで計算】</strong> 16進数の重み（右から 1, 16, 256…）を掛けて足します。</p>
+                    <div class="p-3 bg-white rounded-lg border border-slate-200 font-mono text-xs">
+                        ${expr} = <strong class="text-amber-700 text-sm">${dec}(10)</strong>
+                    </div>
+                    <p class="text-xs text-slate-600"><strong>【方法B：2進数経由】</strong> ${q.qVal}(16) → ${dec.toString(2)}(2) → ${dec}(10) でも求められます。</p>
+                `;
+            }
+
+            if (q.type === 'dec2hex') {
+                return `
+                    <p><strong>【方法A：16で割るすだれ算】</strong> 10進数の <span class="font-mono font-bold">${dec}</span> を16で割り、余りを16進表記（10→A〜15→F）にします。</p>
+                    <div class="p-3 bg-white rounded-lg border border-slate-200 overflow-x-auto">
+                        ${buildSudareHTML(dec, 16)}
+                    </div>
+                    <p class="text-xs text-slate-600"><strong>【方法B：2進数経由】</strong> 一度2進数（${dec.toString(2)}）に直してから4桁ずつ区切っても同じ答え <span class="font-mono font-bold text-indigo-700">${hex}(16)</span> になります。</p>
+                `;
+            }
+
+            // 8進数関連の解説
+            return `
+                <p><strong>【ポイント】</strong> 8 = 2³ なので、<strong>8進数1桁は2進数3桁</strong>（重み 4-2-1）に対応します。</p>
+                <div class="p-3 bg-white rounded-lg border border-slate-200 font-mono text-xs space-y-1">
+                    <div>・10進数表記: <strong>${dec}(10)</strong></div>
+                    <div>・2進数表記 : <strong>${dec.toString(2)}(2)</strong></div>
+                    <div>・8進数表記 : <strong>${oct}(8)</strong></div>
+                </div>
+                <p>よって正解は <span class="font-mono font-bold text-emerald-700">${q.aVal}(${q.aBase})</span> です。</p>
+            `;
+        }
+
+        /* =========================================================
+           6. ③ タイムアタック・テスト機能
+        ========================================================= */
+        function selectTestType(type) {
+            state.testType = type;
+            const btn60 = document.getElementById('test-opt-60sec');
+            const btn10 = document.getElementById('test-opt-10q');
+            if (type === '60sec') {
+                btn60.className = 'p-4 rounded-xl border-2 border-blue-600 bg-blue-50/50 transition cursor-pointer';
+                btn10.className = 'p-4 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white transition cursor-pointer';
+            } else {
+                btn10.className = 'p-4 rounded-xl border-2 border-blue-600 bg-blue-50/50 transition cursor-pointer';
+                btn60.className = 'p-4 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white transition cursor-pointer';
+            }
+        }
+
+        function resetTestToIntro() {
+            if (state.testTimerId) {
+                clearInterval(state.testTimerId);
+                state.testTimerId = null;
+            }
+            document.getElementById('test-intro').classList.remove('hidden');
+            document.getElementById('test-playing').classList.add('hidden');
+            document.getElementById('test-result').classList.add('hidden');
+        }
+
+        function startTest() {
+            state.testScore = 0;
+            state.testCombo = 0;
+            state.testMaxCombo = 0;
+            state.testQIndex = 0;
+            state.testHistory = [];
+            state.testTimeLeft = 60.0;
+            state.testElapsed = 0;
+
+            document.getElementById('test-intro').classList.add('hidden');
+            document.getElementById('test-result').classList.add('hidden');
+            document.getElementById('test-playing').classList.remove('hidden');
+
+            document.getElementById('test-score-val').textContent = '0';
+            document.getElementById('test-combo-badge').classList.add('hidden');
+
+            if (state.testType === '60sec') {
+                document.getElementById('test-timer-label').textContent = '残り時間';
+                document.getElementById('test-timer-val').textContent = '60.0s';
+            } else {
+                document.getElementById('test-timer-label').textContent = '経過時間';
+                document.getElementById('test-timer-val').textContent = '0.0s';
+            }
+
+            nextTestQuestion();
+
+            if (state.testTimerId) clearInterval(state.testTimerId);
+            state.testTimerId = setInterval(() => {
+                if (state.testType === '60sec') {
+                    state.testTimeLeft -= 0.1;
+                    if (state.testTimeLeft <= 0) {
+                        state.testTimeLeft = 0;
+                        document.getElementById('test-timer-val').textContent = '0.0s';
+                        finishTest();
+                    } else {
+                        document.getElementById('test-timer-val').textContent = `${state.testTimeLeft.toFixed(1)}s`;
+                    }
+                } else {
+                    state.testElapsed += 0.1;
+                    document.getElementById('test-timer-val').textContent = `${state.testElapsed.toFixed(1)}s`;
+                }
+            }, 100);
+        }
+
+        function nextTestQuestion() {
+            if (state.testType === '10q' && state.testQIndex >= 10) {
+                finishTest();
+                return;
+            }
+            state.testQIndex++;
+            state.testCurrentQ = createQuestion('mix', 'basic');
+            const q = state.testCurrentQ;
+
+            document.getElementById('test-progress-val').textContent =
+                state.testType === '10q' ? `${state.testQIndex} / 10問` : `${state.testQIndex}問目`;
+            document.getElementById('test-q-type').textContent = q.badge;
+
+            const displayQ = q.qBase === 2 ? q.qVal.replace(/(.{4})/g, '$1 ').trim() : q.qVal;
+            document.getElementById('test-q-val').textContent = displayQ;
+            document.getElementById('test-q-base').textContent = `(${q.qBase})`;
+            document.getElementById('test-q-target-desc').textContent = `▼ ${q.toLabel}`;
+            document.getElementById('test-target-base').textContent = `(${q.aBase})`;
+
+            const input = document.getElementById('test-input');
+            input.value = '';
+            input.focus();
+        }
+
+        function appendTestKey(ch) {
+            const input = document.getElementById('test-input');
+            input.value += ch;
+            input.focus();
+        }
+
+        function backspaceTestInput() {
+            const input = document.getElementById('test-input');
+            input.value = input.value.slice(0, -1);
+            input.focus();
+        }
+
+        function submitTestAnswer() {
+            const input = document.getElementById('test-input');
+            const userNorm = normalizeAnswer(input.value);
+            if (!userNorm) {
+                input.focus();
+                return;
+            }
+
+            const q = state.testCurrentQ;
+            const correctNorm = normalizeAnswer(q.aVal);
+            const isCorrect = userNorm === correctNorm;
+
+            updateGlobalStats(isCorrect);
+
+            const flash = document.getElementById('test-feedback-flash');
+            if (isCorrect) {
+                state.testCombo++;
+                if (state.testCombo > state.testMaxCombo) state.testMaxCombo = state.testCombo;
+                const bonus = Math.min(state.testCombo - 1, 5) * 20;
+                state.testScore += 100 + bonus;
+                flash.textContent = `⭕ 正解！ +${100 + bonus}`;
+                flash.className = 'text-sm font-extrabold text-emerald-600';
+            } else {
+                state.testCombo = 0;
+                flash.textContent = `❌ 不正解 (答: ${q.aVal})`;
+                flash.className = 'text-sm font-extrabold text-rose-600';
+            }
+
+            document.getElementById('test-score-val').textContent = state.testScore;
+            const comboBadge = document.getElementById('test-combo-badge');
+            if (state.testCombo >= 2) {
+                comboBadge.textContent = `${state.testCombo} COMBO! 🔥`;
+                comboBadge.classList.remove('hidden');
+            } else {
+                comboBadge.classList.add('hidden');
+            }
+
+            state.testHistory.push({
+                question: `${q.qVal}(${q.qBase}) → (${q.aBase})`,
+                userAnswer: userNorm,
+                correctAnswer: q.aVal,
+                isCorrect
+            });
+
+            nextTestQuestion();
+        }
+
+        function finishTest() {
+            if (state.testTimerId) {
+                clearInterval(state.testTimerId);
+                state.testTimerId = null;
+            }
+
+            document.getElementById('test-playing').classList.add('hidden');
+            document.getElementById('test-result').classList.remove('hidden');
+
+            const total = state.testHistory.length;
+            const correctCount = state.testHistory.filter(h => h.isCorrect).length;
+
+            // ランク判定
+            let rank = 'C';
+            if (state.testType === '60sec') {
+                if (state.testScore >= 1000) rank = 'S';
+                else if (state.testScore >= 600) rank = 'A';
+                else if (state.testScore >= 300) rank = 'B';
+            } else {
+                const rate = total > 0 ? correctCount / total : 0;
+                if (rate === 1 && state.testElapsed <= 60) rank = 'S';
+                else if (rate >= 0.8) rank = 'A';
+                else if (rate >= 0.6) rank = 'B';
+            }
+
+            document.getElementById('res-rank').textContent = rank;
+            document.getElementById('res-score').textContent = state.testScore;
+            document.getElementById('res-accuracy').textContent = `${correctCount}/${total}`;
+            document.getElementById('res-max-combo').textContent = state.testMaxCombo;
+
+            const list = document.getElementById('res-history-list');
+            if (total === 0) {
+                list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">解答された問題がありませんでした。</p>`;
+            } else {
+                list.innerHTML = state.testHistory.map((item, idx) => `
+                    <div class="flex items-center justify-between p-3 rounded-xl border ${item.isCorrect ? 'bg-emerald-50/50 border-emerald-200' : 'bg-rose-50/70 border-rose-200'} text-xs sm:text-sm font-mono">
+                        <div class="flex items-center gap-2.5">
+                            <span class="font-bold">${item.isCorrect ? '⭕' : '❌'}</span>
+                            <span class="text-slate-500">#${idx + 1}</span>
+                            <span class="font-bold text-slate-800">${item.question}</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="${item.isCorrect ? 'text-emerald-700 font-bold' : 'text-rose-600 line-through mr-2'}">${item.userAnswer}</span>
+                            ${!item.isCorrect ? `<span class="text-emerald-700 font-bold">正: ${item.correctAnswer}</span>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+    </script>
+</body>
+</html>
